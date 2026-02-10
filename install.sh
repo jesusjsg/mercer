@@ -2,7 +2,7 @@
 
 echo "Void-kampff protocol started..."
 
-#set -e
+set -e
 
 GREEN="\033[0;32m"
 NOCOLOR="\033[0m"
@@ -31,6 +31,26 @@ install_distro_packages () {
 validate_file_exists "./packages/pacman.conf"
 source ./packages/pacman.conf
 
+echo -e "${GREEN}Updating system...${NOCOLOR}"
+sudo pacman -Syu --noconfirm
+
+# Installation of yay to get access to AUR
+if ! command -v yay &> /dev/null; then
+  echo -e "${GREEN}Installing yay...${NOCOLOR}"
+  sudo pacman -S --needed git base-devel --noconfirm
+
+  git clone https://aur.archlinux.org/yay.git
+
+  cd yay
+
+  makepkg -si --noconfirm
+  cd ..
+  rm -rf yay
+else
+  echo "yay is already in the collective"
+fi
+
+
 echo -e "${GREEN}Installing system utilities...${NOCOLOR}"
 install_distro_packages SYSTEM_PKGS
 
@@ -50,5 +70,6 @@ for pkg in "${FLATPAK_PKGS[@]}"; do
     fi
 done 
 
+source ./dotfiles/dot.sh
 
-echo "Finished. System is now empathetic."
+echo -e "${GREEN}Finished. System is now empathetic.${NOCOLOR}"
