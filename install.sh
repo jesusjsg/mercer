@@ -42,4 +42,6 @@ install_distro_packages DEV_PKGS
 
 source ./dotfiles/dot.sh
 
+source ./yay-install.sh
+
 echo -e "${GREEN}Finished. System is now empathetic.${NOCOLOR}"
