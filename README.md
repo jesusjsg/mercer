@@ -12,7 +12,7 @@ Bash arrays: `SYSTEM_PKGS`, `DEV_PKGS`, `HYPR_PKGS`, `LANG_PKGS`. Packages are i
 
 ### `flatpak.conf`
 
-`FLATPAK_APPS` — installed from flathub. Entries can be app names (resolved against the catalog, e.g. `zen-browser`) or full flatpak IDs (e.g. `app.zen_browser.zen`).
+One flatpak app per line, pasted straight from flathub's install instructions (`flatpak install flathub com.brave.Browser`). Plain app names (`brave`) and full flatpak IDs also work.
 
 ### `curl.conf`
 
@@ -23,5 +23,5 @@ Bash arrays: `SYSTEM_PKGS`, `DEV_PKGS`, `HYPR_PKGS`, `LANG_PKGS`. Packages are i
 1. Updates the system and installs the pacman collectives (AUR fallback through `yay`).
 2. Ascends the flatpak applicants to the off-world colonies.
 3. Retrieves curl artifacts into `~/.local/bin`.
-4. Clones or pulls `jesusjsg/dotfiles` into `~/dotfiles` and stows `wallpapers`, `kitty`, `zsh` and `hypr`.
+4. Clones or pulls `jesusjsg/dotfiles` into `~/dotfiles` and stows `wallpapers`, `kitty`, `zsh`, `hypr` and `tmux`.
 5. Clones tpm (Tmux Plugin Manager) into `~/.tmux/plugins/tpm`. Press `prefix + I` inside tmux to install the plugins it finds in your config.

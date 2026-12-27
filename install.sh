@@ -9,6 +9,8 @@ GREEN="\033[0;32m"
 RED="\033[0;31m"
 NOCOLOR="\033[0m"
 
+FLATPAK_FILE="${FLATPAK_FILE:-./packages/flatpak.conf}"
+
 validate_file_exists() {
     pkg_file=$1
     if [ ! -f "$pkg_file" ]; then
@@ -58,6 +60,11 @@ resolve_flatpak_id() {
     local query_norm
     query_norm=$(normalize_name "$query")
 
+    # An empty query must never resolve
+    if [[ -z "$query_norm" ]]; then
+        return 0
+    fi
+
     # Full flatpak IDs pass straight through
     if [[ "$query" == *.* ]]; then
         printf '%s\n' "$query"
@@ -74,6 +81,23 @@ resolve_flatpak_id() {
         | sort -s -t$'\t' -k3,3nr | head -n1 | cut -f1
 }
 
+# Reads flatpak.conf lines: strips comments, trims whitespace, drops empties.
+# Each line is a raw entry (typically pasted straight from flathub).
+read_flatpak_entries() {
+    sed -e 's/#.*$//' -e 's/^[[:space:]]*//;s/[[:space:]]*$//' "$FLATPAK_FILE" | grep -v '^$'
+}
+
+# Accepts pasted flathub commands ("flatpak install flathub com.brave.Browser"),
+# plain app names ("brave") or full flatpak IDs ("com.brave.Browser").
+parse_flatpak_entry() {
+    local entry
+    entry=$(printf '%s' "$1" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+    if [[ "$entry" == *flatpak*install* ]]; then
+        entry="${entry##* }"
+    fi
+    printf '%s' "$entry"
+}
+
 install_flatpak_apps() {
     if ! command -v flatpak &>/dev/null; then
         echo -e "${RED}flatpak is not installed. The off-world colonies stay closed.${NOCOLOR}"
@@ -85,7 +109,9 @@ install_flatpak_apps() {
         flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     fi
 
-    for app in "${FLATPAK_APPS[@]}"; do
+    while IFS= read -r raw_entry; do
+        local app
+        app=$(parse_flatpak_entry "$raw_entry")
         local app_id
         app_id=$(resolve_flatpak_id "$app")
         if [ -z "$app_id" ]; then
@@ -99,7 +125,7 @@ install_flatpak_apps() {
             flatpak install -y flathub "$app_id" \
                 || echo -e "${RED}$app could not ascend. Check the manifest entry.${NOCOLOR}"
         fi
-    done
+    done < <(read_flatpak_entries)
 }
 
 parse_curl_name() {
@@ -151,10 +177,9 @@ main() {
     echo "Void-kampff protocol started..."
 
     validate_file_exists "./packages/pacman.conf"
-    validate_file_exists "./packages/flatpak.conf"
+    validate_file_exists "$FLATPAK_FILE"
     validate_file_exists "./packages/curl.conf"
     source ./packages/pacman.conf
-    source ./packages/flatpak.conf
     source ./packages/curl.conf
 
     echo -e "${GREEN}Updating system...${NOCOLOR}"
