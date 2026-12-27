@@ -7,17 +7,21 @@ REPO_OWNER="jesusjsg"
 REPO_NAME="dotfiles"
 REPO_URL="https://github.com/${REPO_OWNER}/${REPO_NAME}.git"
 
-if [ ! -d "$DOWNLOAD_DIR" &> /dev/null ]; then
-    echo "Downloading dotfiles..."
+if [ ! -d "$DOWNLOAD_DIR" ]; then
+    echo "No dotfiles detected. Cloning the collective memory..."
     git clone "${REPO_URL}" "$DOWNLOAD_DIR"
 else
-    echo "Dotfiles already exists. Pulling the last changes..."
-    cd "$DOWNLOAD_DIR" && git pull && cd - > /dev/null
+    echo "Dotfiles already exist. Pulling the latest memories..."
+    git -C "$DOWNLOAD_DIR" pull
 fi
 
-if [ $? -eq 0 ]; then
-    cd "$DOWNLOAD_DIR"
-    stow wallpapers --adopt
-    stow kitty --adopt
-    stow zsh --adopt
-fi
+stow_package() {
+    echo "Stowing $1 into the collective..."
+    stow -d "$DOWNLOAD_DIR" -t "$HOME_DIR" "$1" --adopt
+}
+
+stow_package wallpapers
+stow_package kitty
+stow_package zsh
+stow_package hypr
+stow_package tmux

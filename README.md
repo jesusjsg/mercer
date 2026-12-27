@@ -1,3 +1,27 @@
 ## Mercer
 
-A personal "Empathy box" for my machine. It's a provisioning protocol to sync my packages and reality. Why the name *Mercer*, because i like the book *Do Androis Dream of Electric Sheep?*. 
+A personal "Empathy box" for my machine. It's a provisioning protocol to sync my packages and reality. Why the name *Mercer*, because i like the book *Do Androis Dream of Electric Sheep?*.
+
+## The collectives (`packages/`)
+
+Mercer sources its applicants from `packages/`:
+
+### `pacman.conf`
+
+Bash arrays: `SYSTEM_PKGS`, `DEV_PKGS`, `HYPR_PKGS`, `LANG_PKGS`. Packages are installed with pacman; anything not in the official repositories is sent through the AUR with `yay`.
+
+### `flatpak.conf`
+
+`FLATPAK_APPS` — installed from flathub. Entries can be app names (resolved against the catalog, e.g. `zen-browser`) or full flatpak IDs (e.g. `app.zen_browser.zen`).
+
+### `curl.conf`
+
+`CURL_APPS` — `name::url` pairs downloaded to `~/.local/bin` and marked executable. Keep it empty and add an entry when a tool only ships as a binary URL.
+
+## What the protocol does
+
+1. Updates the system and installs the pacman collectives (AUR fallback through `yay`).
+2. Ascends the flatpak applicants to the off-world colonies.
+3. Retrieves curl artifacts into `~/.local/bin`.
+4. Clones or pulls `jesusjsg/dotfiles` into `~/dotfiles` and stows `wallpapers`, `kitty`, `zsh` and `hypr`.
+5. Clones tpm (Tmux Plugin Manager) into `~/.tmux/plugins/tpm`. Press `prefix + I` inside tmux to install the plugins it finds in your config.
