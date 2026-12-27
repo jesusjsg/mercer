@@ -204,6 +204,12 @@ main() {
 
     source ./dotfiles/dot.sh
 
+    echo -e "${GREEN}Summoning the electric sheep (oh-my-zsh)...${NOCOLOR}"
+    install_ohmyzsh
+
+    echo -e "${GREEN}Assigning the default shell...${NOCOLOR}"
+    set_default_shell
+
     echo -e "${GREEN}Extending the tmux continuum (tpm)...${NOCOLOR}"
     install_tpm
 

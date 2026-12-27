@@ -24,4 +24,6 @@ One flatpak app per line, pasted straight from flathub's install instructions (`
 2. Ascends the flatpak applicants to the off-world colonies.
 3. Retrieves curl artifacts into `~/.local/bin`.
 4. Clones or pulls `jesusjsg/dotfiles` into `~/dotfiles` and stows `wallpapers`, `kitty`, `zsh`, `hypr` and `tmux`.
-5. Clones tpm (Tmux Plugin Manager) into `~/.tmux/plugins/tpm`. Press `prefix + I` inside tmux to install the plugins it finds in your config.
+5. Installs oh-my-zsh with `--unattended --keep-zshrc` — the stowed zshrc is already the omz config and is never replaced.
+6. Sets zsh as the default shell (idempotent).
+7. Clones tpm (Tmux Plugin Manager) into `~/.tmux/plugins/tpm`. Press `prefix + I` inside tmux to install the plugins it finds in your config.
